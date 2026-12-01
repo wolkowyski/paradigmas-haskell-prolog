@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  haskell:
+    runs-on: ubuntu-latest
+    container: haskell:9.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: TP5 tests
+        working-directory: haskell
+        run: runghc -isrc -Wall -Werror test/Spec.hs
+
+  prolog:
+    runs-on: ubuntu-latest
+    container: swipl:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: plunit tests
+        run: swipl -g run_tests -t halt prolog/tests/tests.pl
