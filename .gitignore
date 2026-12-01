@@ -1,0 +1,13 @@
+# Haskell
+dist-newstyle/
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+.ghc.environment.*
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
