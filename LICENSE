@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The MIT License above covers the source code. The files in docs/catedra/ (the TP5
-guide and the class slides of Paradigmas de Programación, UTN FRRe, by Dr. Rubén A.
-Bernal) belong to the course and are included only as a reference for the exercises.
