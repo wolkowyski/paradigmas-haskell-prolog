@@ -7,18 +7,40 @@ on:
 
 jobs:
   haskell:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Latest GHC and the version the TP was checked with
+        ghc: ["9.14.1", "9.10.3"]
     runs-on: ubuntu-latest
-    container: haskell:9.10
+    container: haskell:${{ matrix.ghc }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: TP5 tests
         working-directory: haskell
+        # A function that loops forever must fail the job instead of hanging it
+        timeout-minutes: 5
         run: runghc -isrc -Wall -Werror test/Spec.hs
 
   prolog:
+    strategy:
+      fail-fast: false
+      matrix:
+        swipl: ["11.0.1", "10.0.2"]
     runs-on: ubuntu-latest
-    container: swipl:latest
+    container: swipl:${{ matrix.swipl }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: plunit tests
-        run: swipl -g run_tests -t halt prolog/tests/tests.pl
+        run: swipl --on-warning=status --on-error=status -g run_tests -t halt prolog/tests/tests.pl
+      - name: Every file loads without warnings
+        run: |
+          for f in prolog/clases/*.pl prolog/busqueda/*.pl; do
+            echo "$f"
+            swipl --on-warning=status --on-error=status -g halt "$f"
+          done
+      - name: The demos of the README run
+        working-directory: prolog/busqueda
+        run: |
+          swipl -g "mostrar(amplitud), halt" jarras.pl
+          swipl -g "mostrar, halt" misioneros.pl

@@ -129,12 +129,15 @@ duplicate [] = []
 duplicate (x : xs) = x : x : duplicate xs
 
 -- | 2.14 Repeats every element n times: replicateEach 3 "ab" = "aaabbb".
+-- With n <= 0 every element appears zero times (with a plain `times 0` base case a
+-- negative n would never reach it and the list would be infinite).
 replicateEach :: Int -> [a] -> [a]
 replicateEach _ [] = []
 replicateEach n (x : xs) = times n x ++ replicateEach n xs
   where
-    times 0 _ = []
-    times k y = y : times (k - 1) y
+    times k y
+      | k <= 0 = []
+      | otherwise = y : times (k - 1) y
 
 -- | 2.15 Rotates n positions to the left; a negative n rotates to the right.
 -- n is reduced modulo the length, so rotating by more than the length also works.

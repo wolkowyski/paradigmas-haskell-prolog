@@ -40,6 +40,10 @@ main = do
   eq "1.2 cociente" (map (uncurry cociente) [(17, 5), (4, 5), (20, 4)]) [3, 0, 5]
   eq "1.3 resto" (map (uncurry resto) [(17, 5), (4, 5), (20, 4)]) [2, 4, 0]
   boom "1.2 division by zero" (cociente 3 0)
+  -- With a negative divisor the subtractions never end: it must fail instead of hanging
+  boom "1.2 negative divisor" (cociente 5 (-3))
+  boom "1.2 negative dividend" (cociente (-5) 3)
+  boom "1.3 negative divisor" (resto 5 (-3))
   eq "1.4 fact" (map fact [0, 1, 5, 10]) [1, 1, 120, 3628800]
   eq "1.5 sumTo" (map sumTo [0, 1, 10, 100]) [0, 1, 55, 5050]
   eq "1.6 power" (map (uncurry power) [(2, 10), (3, 0), (5, 3)]) [1024, 1, 125]
@@ -89,6 +93,7 @@ main = do
   eq "2.13 countA" (countA "banana casada") 6
   eq "2.14 duplicate" (duplicate "abc") "aabbcc"
   eq "2.14 replicateEach" (replicateEach 3 "ab") "aaabbb"
+  eq "2.14 replicateEach zero and negative" (replicateEach 0 "ab", replicateEach (-1) "ab") ("", "")
   eq "2.15 rotate left" (rotate 2 [1 .. 5 :: Int]) [3, 4, 5, 1, 2]
   eq "2.15 rotate right with a negative n" (rotate (-1) [1 .. 5 :: Int]) [5, 1, 2, 3, 4]
   eq "2.15 rotate more than the length" (rotate 7 [1 .. 5 :: Int]) [3, 4, 5, 1, 2]
