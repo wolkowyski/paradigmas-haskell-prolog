@@ -1,8 +1,8 @@
 # Paradigmas de Programación: Haskell y Prolog
 
 [![CI](https://github.com/wolkowyski/paradigmas-haskell-prolog/actions/workflows/ci.yml/badge.svg)](https://github.com/wolkowyski/paradigmas-haskell-prolog/actions/workflows/ci.yml)
-[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.10-5D4F85?logo=haskell&logoColor=white)](https://www.haskell.org/)
-[![SWI-Prolog](https://img.shields.io/badge/SWI--Prolog-10-E61B23)](https://www.swi-prolog.org/)
+[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.14%20%C2%B7%209.10-5D4F85?logo=haskell&logoColor=white)](https://www.haskell.org/)
+[![SWI-Prolog](https://img.shields.io/badge/SWI--Prolog-11%20%C2%B7%2010-E61B23)](https://www.swi-prolog.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Resoluciones de la práctica de **Paradigmas de Programación** (Ingeniería en Sistemas de Información, UTN FRRe, cursada 2024) para los paradigmas **funcional** y **lógico**:
@@ -10,7 +10,21 @@ Resoluciones de la práctica de **Paradigmas de Programación** (Ingeniería en 
 - **Haskell:** el [Trabajo Práctico 5](docs/catedra/TP5%20-%20Programación%20funcional%20(guía).pdf) completo (problemas aritméticos, listas, funciones de orden superior y estructuras infinitas).
 - **Prolog:** los ejemplos de las clases de programación lógica (resolución, árboles SLD, árbol genealógico) y los problemas de búsqueda que se plantearon (jarras de agua, mapa de ciudades, 8-puzzle, misioneros y caníbales, torres de Hanoi).
 
-Cada ejercicio tiene pruebas automáticas que corren en GitHub Actions. El paradigma orientado a objetos está en otro repositorio: [La Conquista](https://github.com/wolkowyski/la-conquista-pharo), el trabajo integrador en Pharo (Smalltalk).
+Cada ejercicio tiene pruebas automáticas que corren en GitHub Actions. Así se ve uno de los problemas de búsqueda, resuelto por el mismo algoritmo de control que los demás:
+
+```text
+?- mostrar(amplitud).          % prolog/busqueda/jarras.pl
+Solución primero en amplitud (6 pasos):
+  inicio: jarras(0,0)
+  r1_llenar_jarra_1 -> jarras(4,0)
+  r9_volcar_1_en_2_hasta_llenarla -> jarras(1,3)
+  r4_vaciar_jarra_2 -> jarras(1,0)
+  r7_volcar_1_en_2 -> jarras(0,1)
+  r1_llenar_jarra_1 -> jarras(4,1)
+  r9_volcar_1_en_2_hasta_llenarla -> jarras(2,3)
+```
+
+El paradigma orientado a objetos está en otro repositorio: [La Conquista](https://github.com/wolkowyski/la-conquista-pharo), el trabajo integrador en Pharo (Smalltalk).
 
 ## Contenido
 
@@ -46,16 +60,16 @@ paradigmas-haskell-prolog/
 
 ```bash
 # Haskell: pruebas del TP5
-docker run --rm -v "$PWD/haskell:/work" -w /work haskell:9.10 runghc -isrc test/Spec.hs
+docker run --rm -v "$PWD/haskell:/work" -w /work haskell:9.14.1 runghc -isrc test/Spec.hs
 
 # Haskell: probar funciones a mano
-docker run --rm -it -v "$PWD/haskell:/work" -w /work haskell:9.10 ghci -isrc src/Lists.hs
+docker run --rm -it -v "$PWD/haskell:/work" -w /work haskell:9.14.1 ghci -isrc src/Lists.hs
 
 # Prolog: pruebas
-docker run --rm -v "$PWD:/work" -w /work swipl swipl -g run_tests -t halt prolog/tests/tests.pl
+docker run --rm -v "$PWD:/work" -w /work swipl:11.0.1 swipl -g run_tests -t halt prolog/tests/tests.pl
 
 # Prolog: ver una solución paso a paso
-docker run --rm -it -v "$PWD/prolog/busqueda:/work" -w /work swipl swipl jarras.pl
+docker run --rm -it -v "$PWD/prolog/busqueda:/work" -w /work swipl:11.0.1 swipl jarras.pl
 ?- mostrar(amplitud).
 ```
 
@@ -111,6 +125,19 @@ Las funciones están definidas con recursión y ajuste de patrones, como pide la
 
 ### Búsqueda
 
+```mermaid
+flowchart LR
+    subgraph problemas["Cada problema define P = (I, O, C)"]
+        J["jarras.pl"]
+        C["ciudades.pl"]
+        P8["puzzle8.pl"]
+        M["misioneros.pl"]
+    end
+    problemas -- "estado inicial,<br/>mover/3 y meta/1" --> B["busqueda.pl<br/>algoritmo de control"]
+    B --> PR["primero en profundidad<br/>(backtracking)"]
+    B --> AM["primero en amplitud<br/>(cola: menos pasos)"]
+```
+
 [`busqueda.pl`](prolog/busqueda/busqueda.pl) implementa una vez el algoritmo de control de la clase (un problema es *P = (I, O, C)*: estado inicial, operadores y condición) con las dos estrategias, y cada problema solo define sus operadores y su meta. Sirve para ver en la práctica la comparación de la clase:
 
 | Problema | Primero en profundidad | Primero en amplitud |
@@ -131,6 +158,22 @@ En las jarras se dejaron afuera los operadores 5 y 6 de la clase ("tirar cierta 
 | `resolucion.pl` | `s(a).` | verdadero; el árbol SLD de `m(a)` tiene tres ramas de éxito (comentado en el archivo) |
 | `amigos.pl` | `amigo(matias, X).` / `amiga(matias, X).` | `julia, carlos, diego` / `julia` |
 | `ancestros.pl` | `ancestro(X, juan).` | `pedro, jorge, mario` |
+
+## Pruebas
+
+| | Qué se prueba | Versiones en CI |
+|---|---|---|
+| Haskell | [`test/Spec.hs`](haskell/test/Spec.hs): 81 comprobaciones de los ejercicios del TP5, incluidos los casos que tienen que fallar (lista vacía, división por cero, argumentos negativos). No usa ningún framework, así que corre con `runghc` solo | GHC 9.14.1 y 9.10.3, con `-Wall -Werror` |
+| Prolog | [`tests/tests.pl`](prolog/tests/tests.pl): 23 pruebas con plunit (más 7 subpruebas) de los ejemplos de clase y de cada problema de búsqueda | SWI-Prolog 11.0.1 y 10.0.2 |
+
+Además, la CI carga cada archivo `.pl` por separado tratando las advertencias como errores y ejecuta las demostraciones de este README (`mostrar/1` de las jarras y `mostrar/0` de los misioneros).
+
+## Límites
+
+- Las funciones del TP5 siguen la guía y son parciales: `fi`, `fa`, `cola` o `maxElement` fallan con la lista vacía, y las aritméticas rechazan los negativos con un error. Las pruebas comprueban esos errores.
+- `tuplas` (2.27) recibe un límite porque los dos generadores de la consigna son infinitos.
+- La búsqueda primero en amplitud guarda la frontera y todos los estados ya vistos, y encola con `append/3`: alcanza para estos problemas, pero no para espacios grandes. Por eso el 8-puzzle de la clase, que no tiene solución, se descarta por paridad antes de buscar.
+- Las jarras no usan los operadores 5 y 6 de la clase (tirar una cantidad de agua sin medirla).
 
 ## Material de la cátedra
 
