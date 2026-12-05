@@ -33,18 +33,24 @@ multiply a b
 
 -- | 1.2 Integer quotient using only additions and subtractions:
 -- count how many times the divisor can be subtracted.
+-- Both arguments must be natural: with a negative divisor the subtractions would
+-- never make the dividend smaller than it, so the recursion would not end.
 cociente :: Integer -> Integer -> Integer
 cociente _ 0 = error "cociente: division by zero"
-cociente a b
-  | a < b = 0
-  | otherwise = 1 + cociente (a - b) b
+cociente a b = go (natural "cociente" a) (natural "cociente" b)
+  where
+    go x y
+      | x < y = 0
+      | otherwise = 1 + go (x - y) y
 
--- | 1.3 Remainder using only subtractions.
+-- | 1.3 Remainder using only subtractions (natural arguments, like 'cociente').
 resto :: Integer -> Integer -> Integer
 resto _ 0 = error "resto: division by zero"
-resto a b
-  | a < b = a
-  | otherwise = resto (a - b) b
+resto a b = go (natural "resto" a) (natural "resto" b)
+  where
+    go x y
+      | x < y = x
+      | otherwise = go (x - y) y
 
 -- | 1.4 Factorial.
 fact :: Integer -> Integer
